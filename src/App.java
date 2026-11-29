@@ -1,9 +1,16 @@
 import java.util.Scanner;
-import java.util.Arrays;
 public class App {
     // # Variables
     static int cnt = 0; // count of row
-
+    
+static boolean checkId(String id) {
+        for (int r = 0; r < cnt; r++) {
+            if (table[r][0] != null && table[r][0].equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
     // # Scanner
     static Scanner in = new Scanner(System.in);
 
@@ -29,6 +36,7 @@ public class App {
                 return;
             } 
              
+            
     
             switch (choice){
                 case 1:
@@ -66,6 +74,12 @@ public class App {
             System.out.print("Enter student " + headers[c] + ": ");
     
             table[cnt][c] = in.nextLine();
+            if (c == 0) {
+                while (checkId(table[cnt][0])) {
+                    System.out.print("ID already exists. Enter a different ID: ");
+                    table[cnt][0] = in.nextLine();
+                }
+            }
         }
 
         table[cnt][5] = computeGrade(Integer.parseInt(table[cnt][3]), Integer.parseInt(table[cnt][4])) + "";
@@ -86,13 +100,14 @@ public class App {
     
         for (int r = 0; r < cnt; r++){
             System.out.println(String.join(" | ", table[r]));
+
         }
     }
-    public static void main(String[] args) {
 
-        while (true){
+    public static void main(String[] args) {
+        while (true) {
             menu();
         }
-
     }
 }
+
