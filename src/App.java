@@ -15,7 +15,7 @@ public class App {
     final static String[] headers = {"ID", "Last Name", "First Name", "Midterm Grade", "Final Grade", "Semestral Grade", "Remark"};
     
     // # ID DUPE CHECKER
-    static boolean checkId(String id) {
+    static boolean checkId(String id) { 
         for (int r = 0; r < cnt; r++) {
             if (table[r][0] != null && table[r][0].equals(id)) {
                 return true;
@@ -80,7 +80,21 @@ public class App {
         fingrade *= 0.60;
  
         return midgrade + fingrade;
-    }       
+    }
+
+    static String reMarks(double semg){
+        if (semg >= 75) {
+            return "PASSED";
+        } else {
+            return "FAILED";   
+        }
+    }
+    
+    static void reComputer(int r) { // re:Compute
+        double sem = computeGrade(Double.parseDouble(table[r][3]), Double.parseDouble(table[r][4]));
+        table[r][5] = String.valueOf(sem);
+        table[r][6] = reMarks(sem);
+    }
     
     
     // # STUDENT ADDER
@@ -93,14 +107,16 @@ public class App {
  
         for (int c = 0; c < headers.length - 2; c++){
             System.out.print("Enter student " + headers[c] + ": ");
-    
+            
             table[cnt][c] = in.nextLine();
+            
             if (c == 0) {
                 while (checkId(table[cnt][0])) {
                     System.out.print("ID already exists. Enter a different ID: ");
                     table[cnt][0] = in.nextLine();
                 }
             }
+
         }
         
         try {
@@ -111,12 +127,9 @@ public class App {
         }
 
         // # REMARKS
-       double semestralgrade = Double.parseDouble(table[cnt][5]);
-       if (semestralgrade >= 75) {
-       table[cnt][6] = "PASSED";
-       } else {
-        table[cnt][6] = "FILED";   
-       }
+        double semestralgrade = Double.parseDouble(table[cnt][5]);
+        table[cnt][6] = reMarks(semestralgrade);
+       
         
  
         System.out.println(String.join(" | ", headers));
@@ -163,18 +176,32 @@ public class App {
             System.out.println("Student with ID '" + targetId + "' not found.");
             return;
         }
- 
-        // 3. Dito naman idelete yung record at i-shift yung mga susunod na records up.
-        for (int r = foundIndex; r < cnt - 1; r++) {
-            table[r] = table[r + 1];
+
+        System.out.println("Confirm delete ID " + targetId + "? (y/N) ");
+        switch (in.nextLine()) {
+            case "y":
+                // 3. Dito naman idelete yung record at i-shift yung mga susunod na records up.
+                for (int r = foundIndex; r < cnt - 1; r++) {
+                    table[r] = table[r + 1];
+                }
+                table[cnt - 1] = new String[7]; 
+                cnt--;
+                System.out.println("\nRecord deleted successfully!\n");
+                break;
+
+            case "n":
+                return;
+            default:
+                return;
         }
-        table[cnt - 1] = new String[7]; 
-        cnt--;
-        System.out.println("\nRecord deleted successfully!\n");
+        
     }
  
+    
   // # RECORD EDIT
     static void editRecord() {
+        int len = headers.length - 2;
+
         if (cnt == 0) {
             System.out.println("No records available to edit.");
             return;
@@ -202,10 +229,10 @@ public class App {
         // 3. Dto naman papakita muna yung record ng student para malaman kung ano ang ieedit nya ;)
         System.out.println("\nEditing Record for: " + table[foundIndex][1] + " " + table[foundIndex][2] + " (ID: " + table[foundIndex][0] + ")");
         System.out.println("Select field to edit:");
-        for (int i = 0; i < headers.length; i++) {
+        for (int i = 0; i < len; i++) {
             System.out.println((i + 1) + ". " + headers[i] + " (Current: " + table[foundIndex][i] + ")");
         }
-        System.out.println((headers.length + 1) + ". Edit All Fields");
+        System.out.println((len + 1) + ". Edit All Fields");
         System.out.println("0. Cancel");
         System.out.print("Enter your choice: ");
  
@@ -220,22 +247,60 @@ public class App {
         }
  
         // 4. Dto yung process ng pag edit ng record based sa choice ng user rightt...
+        
+
         if (editChoice == 0) {
             System.out.println("Edit cancelled.");
             return;
-        } else if (editChoice >= 1 && editChoice <= headers.length) {
+
+        } else if (editChoice >= 1 && editChoice <= len) {
             int colIndex = editChoice - 1;
             System.out.print("Enter new " + headers[colIndex] + ": ");
-            table[foundIndex][colIndex] = in.nextLine();
+
+            String something = in.nextLine();
+            if (editChoice == 1) {
+                    while (checkId(something)){ // NO DUPES
+                        if (something.equals(table[foundIndex][0])){
+                            System.out.println("No changes made.");
+                        return;
+                        } else {
+                        IO.print("Id already exist, please enter a new one: ");
+                        something = in.nextLine();
+                        }
+                    }
+            }
+
+            table[foundIndex][colIndex] = something;
+
+            if (editChoice == 4 || editChoice == 5){
+                reComputer(foundIndex);
+            }
             System.out.println(headers[colIndex] + " updated successfully!");
-        } else if (editChoice == headers.length + 1) {
-            for (int c = 0; c < headers.length; c++) {
+
+        } else if (editChoice == len  + 1) {
+            for (int c = 0; c < len; c++) {
                 System.out.print("Enter new " + headers[c] + " (Current: " + table[foundIndex][c] + "): ");
-                table[foundIndex][c] = in.nextLine();
+                
+                String something = in.nextLine();
+                if (c == 0) {
+                    while (checkId(something)){ // NO DUPES
+                        if (something.equals(table[foundIndex][0])){
+                            System.out.println("No changes made.");
+                            break;
+                        } else {
+                        IO.print("Id already exist, please enter a new one: ");
+                        something = in.nextLine();
+                        }
+                    }
+            }
+
+                table[foundIndex][c] = something;
             }
             System.out.println("All fields updated successfully!");
+
         } else {
             System.out.println("Invalid choice! Edit cancelled.");
+
         }
     }
 
