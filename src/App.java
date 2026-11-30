@@ -83,10 +83,9 @@ public class App {
         // # REMARKS
        double semestralgrade = Double.parseDouble(table[cnt][5]);
        if (semestralgrade >= 75) {
-       table[cnt][6] = "PASADO KA";
+       table[cnt][6] = "PASSED";
        } else {
-        table[cnt][6] = "BAGSAK KA";
-            
+        table[cnt][6] = "FILED";   
        }
         
  
