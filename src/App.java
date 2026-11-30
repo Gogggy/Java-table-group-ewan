@@ -1,6 +1,9 @@
+// ! GTA VI KO MARK ! //
+
 import java.util.Scanner;
 
 public class App {
+  
     // # Variables
     static int cnt = 0; // count of row
  
@@ -10,6 +13,16 @@ public class App {
     // # Array
     static String[][] table = new String[100][7]; // 0 = id, 1 = lastname, 2 = firstname, 3 = midtermgrade, 4 = finals grade, 5 = semgrade, 6 = remark
     final static String[] headers = {"ID", "Last Name", "First Name", "Midterm Grade", "Final Grade", "Semestral Grade", "Remark"};
+    
+    // # ID DUPE CHECKER
+    static boolean checkId(String id) {
+        for (int r = 0; r < cnt; r++) {
+            if (table[r][0] != null && table[r][0].equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
     
     // # MENU
     static void menu(){
@@ -31,6 +44,7 @@ public class App {
                 return;
             } 
              
+            
     
             switch (choice){
                 case 1:
@@ -40,11 +54,11 @@ public class App {
                     showRecord();
                     break;
                 case 3:
-                    System.out.println("Edit Record"); //TODO EDIT RECORD METHOD MARK IKAW NA RITO FUCK YOU
+                    System.out.println("Edit Record"); //TODO EDIT RECORD METHOD MARK IKAW NA RITO
                     editRecord();
                     break;
                 case 4:
-                    extracted();
+                    searchRecord();
                     break;
                 case 5:
                     DeleteRecord();
@@ -61,7 +75,7 @@ public class App {
     
     
     // # GRADE COMPUTER
-    static double computeGrade(int midgrade, int fingrade){ 
+    static double computeGrade(double midgrade, double fingrade){ 
         midgrade *= 0.40;
         fingrade *= 0.60;
  
@@ -70,15 +84,31 @@ public class App {
     
     
     // # STUDENT ADDER
-    static void addStudent(Scanner in){ 
+    static void addStudent(Scanner in){
+        
+        if (cnt >= table.length) {
+            System.out.println("Table is full.");
+            return;
+        }
  
         for (int c = 0; c < headers.length - 2; c++){
             System.out.print("Enter student " + headers[c] + ": ");
     
             table[cnt][c] = in.nextLine();
+            if (c == 0) {
+                while (checkId(table[cnt][0])) {
+                    System.out.print("ID already exists. Enter a different ID: ");
+                    table[cnt][0] = in.nextLine();
+                }
+            }
         }
- 
-        table[cnt][5] = computeGrade(Integer.parseInt(table[cnt][3]), Integer.parseInt(table[cnt][4])) + "";
+        
+        try {
+              table[cnt][5] = computeGrade(Double.parseDouble(table[cnt][3]), Double.parseDouble(table[cnt][4])) + "";
+        } catch (NumberFormatException e) {
+               System.out.println("Grades must be numbers. Record not added.");
+               return;
+        }
 
         // # REMARKS
        double semestralgrade = Double.parseDouble(table[cnt][5]);
@@ -93,18 +123,19 @@ public class App {
         System.out.println(String.join(" | ", table[cnt]));
         cnt++;
  
-        System.out.println("Record added successfully! LUMAYAS KA");
+        System.out.println("Record added successfully!");
  
     }
     
   
-    // # EPSTEIN FILES (SHOW RECOD)
+    // # SHOW RECOD
     static void showRecord(){ 
  
         System.out.println(String.join(" | ", headers));
     
         for (int r = 0; r < cnt; r++){
             System.out.println(String.join(" | ", table[r]));
+
         }
     }
     
@@ -210,7 +241,7 @@ public class App {
 
 
     // # RECORD SEARCH
-    public static void extracted() {
+    public static void searchRecord() {
         if (cnt == 0) {
             System.out.println("No records available.");
             return;
@@ -289,3 +320,4 @@ public class App {
  
     }
 }
+
