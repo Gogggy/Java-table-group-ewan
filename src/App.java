@@ -79,8 +79,15 @@ public class App {
         }
  
         table[cnt][5] = computeGrade(Integer.parseInt(table[cnt][3]), Integer.parseInt(table[cnt][4])) + "";
- 
-        // TODO isama narin yung remarks
+
+        // # REMARKS
+       double semestralgrade = Double.parseDouble(table[cnt][5]);
+       if (semestralgrade >= 75) {
+       table[cnt][6] = "PASSED";
+       } else {
+        table[cnt][6] = "FILED";   
+       }
+        
  
         System.out.println(String.join(" | ", headers));
         System.out.println(String.join(" | ", table[cnt]));
